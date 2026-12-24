@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RBXScript Hub — LocalScripts</title>
+    <style>
+        :root {
+            --bg: #08080e;
+            --surface: #11111c;
+            --surface-2: #181827;
+            --border: #25253a;
+            --text: #f4f4fc;
+            --muted: #9898b4;
+            --accent: #ff2a6d;
+            --accent-2: #7c3aed;
+            --ok: #22c55e;
+            --warn: #fb923c;
+            --gold: #facc15;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding-bottom: 80px;
+        }
+
+        header {
+            position: sticky; top: 0; z-index: 100;
+            display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+            padding: 14px 5%;
+            background: rgba(8, 8, 14, 0.88);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; }
+        .brand span { color: var(--accent); }
+        .owner-badge {
+            display: none; font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+            color: var(--gold); background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.45);
+        }
+        .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .user-chip {
+            font-size: 0.83rem; color: var(--muted); padding: 7px 11px; border-radius: 999px;
+            background: var(--surface); border: 1px solid var(--border);
+        }
+        .btn {
+            border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+            padding: 9px 13px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+            transition: 0.16s ease;
+        }
+        .btn:hover { border-color: var(--accent); }
+        .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #fff; }
+        .btn-gold { background: rgba(250, 204, 21, 0.12); border-color: rgba(250, 204, 21, 0.45); color: var(--gold); }
+        .btn-danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+
+        .hero {
+            text-align: center; padding: 50px 20px 26px;
+            background:
+                radial-gradient(640px 260px at 50% 0%, rgba(255, 42, 109, 0.2), transparent),
+                radial-gradient(520px 220px at 78% 10%, rgba(124, 58, 237, 0.16), transparent);
+        }
+        .hero h1 { margin: 0 0 10px; font-size: clamp(1.9rem, 4vw, 2.75rem); letter-spacing: -0.5px; }
+        .hero p { margin: 0 auto 20px; max-width: 640px; color: var(--muted); line-height: 1.5; }
+        .stats {
+            display: inline-flex; gap: 18px; flex-wrap: wrap; justify-content: center;
+            padding: 10px 18px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+            font-size: 0.85rem; color: var(--muted);
+        }
+        .stats strong { color: var(--text); }
+
+        .controls {
+            max-width: 1220px; margin: 22px auto 14px; padding: 0 20px;
+            display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        }
+        .controls input, .controls select {
+            background: var(--surface); border: 1px solid var(--border); color: var(--text);
+            padding: 10px 14px; border-radius: 10px; outline: none; font-size: 0.92rem;
+        }
+        .controls input { flex: 1 1 250px; }
+        .controls input:focus, .controls select:focus { border-color: var(--accent); }
+        .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+        .tab {
+            border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+            padding: 9px 13px; border-radius: 999px; font-weight: 600; cursor: pointer; font-size: 0.88rem;
+        }
+        .tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+        .grid {
+            max-width: 1220px; margin: 0 auto; padding: 0 20px;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 20px;
+        }
+        .card {
+            background: linear-gradient(180deg, var(--surface) 0%, #0d0d16 100%);
+            border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+            display: flex; flex-direction: column; transition: 0.18s ease;
+        }
+        .card:hover { transform: translateY(-3px); border-color: rgba(255, 42, 109, 0.55); }
+        .card.pinned { border-color: rgba(250, 204, 21, 0.7); }
+
+        .card-head {
+            padding: 12px 16px; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        }
+        .game { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 700; }
+        .badge { font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; }
+        .free { background: rgba(34, 197, 94, 0.14); color: #4ade80; }
+        .paid { background: rgba(251, 146, 60, 0.14); color: var(--warn); }
+
+        .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        .title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .card-body h3 { margin: 0; font-size: 1.15rem; }
+        .icon-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 0.82rem; }
+        .icon-btn.on { color: var(--accent); border-color: var(--accent); background: rgba(255, 42, 109, 0.12); }
+        .author { font-size: 0.84rem; color: var(--muted); }
+        .author strong { color: #ff6b9a; }
+        .desc { margin: 0; color: #d5d5e8; font-size: 0.92rem; line-height: 1.45; }
+        .foot-meta { margin-top: auto; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.85rem; }
+        .price { color: var(--text); font-weight: 800; font-size: 1.04rem; }
+
+        .owner-controls {
+            display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 14px;
+            background: rgba(250, 204, 21, 0.06); border-top: 1px solid rgba(250, 204, 21, 0.22);
+        }
+        .owner-controls button {
+            font-size: 0.76rem; padding: 5px 8px; border-radius: 7px;
+            border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer;
+        }
+        .owner-controls .del { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+
+        .card-actions { display: grid; grid-template-columns: 1fr auto auto; border-top: 1px solid var(--border); }
+        .go-btn {
+            border: 0; padding: 12px; font-weight: 700; color: #fff; cursor: pointer;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        }
+        .go-btn.free-btn { background: #16a34a; }
+        .sub-btn { border: 0; border-left: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 0 12px; cursor: pointer; font-size: 0.85rem; }
+
+        .empty {
+            grid-column: 1 / -1; text-align: center; padding: 56px 20px;
+            border: 1px dashed var(--border); border-radius: 16px; color: var(--muted);
+        }
+
+        .backdrop {
+            display: none; position: fixed; inset: 0; z-index: 999;
+            background: rgba(0, 0, 0, 0.78); align-items: center; justify-content: center; padding: 18px;
+        }
+        .backdrop.open { display: flex; }
+        .modal {
+            width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto;
+            background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+            padding: 24px; position: relative;
+        }
+        .close { position: absolute; top: 12px; right: 16px; background: none; border: 0; color: var(--muted); font-size: 1.5rem; cursor: pointer; }
+
+        .auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 12px; margin-bottom: 16px; }
+        .auth-switch button { border: 0; background: transparent; color: var(--muted); padding: 9px; border-radius: 9px; font-weight: 700; cursor: pointer; }
+        .auth-switch button.active { background: var(--surface-2); color: var(--text); }
+
+        .field { margin-bottom: 12px; }
+        .field label { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.85rem; color: var(--muted); }
+        .field input, .field select, .field textarea {
+            width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+            padding: 10px 12px; border-radius: 10px; font-family: inherit;
+        }
+        .field textarea.luau { font-family: Consolas, monospace; min-height: 145px; color: #86efac; }
+        .code-box {
+            background: #07070c; border: 1px solid var(--border); border-radius: 10px;
+            padding: 14px; font-family: Consolas, monospace; font-size: 0.85rem; color: #86efac;
+            white-space: pre-wrap; max-height: 220px; overflow: auto; margin-top: 10px;
+        }
+        .stars { display: flex; gap: 6px; margin: 8px 0 12px; }
+        .star { background: var(--bg); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 5px 9px; cursor: pointer; }
+        .star.on { color: var(--gold); border-color: var(--gold); }
+
+        .comment-item { padding: 9px 11px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); margin-top: 8px; font-size: 0.88rem; }
+        .comment-item small { color: var(--muted); }
+
+        .toast {
+            position: fixed; bottom: 20px; right: 20px; z-index: 2000;
+            background: var(--surface-2); border: 1px solid var(--accent); color: var(--text);
+            padding: 12px 16px; border-radius: 12px; opacity: 0; transform: translateY(10px); transition: 0.2s;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        RBX<span>Script Hub</span>
+        <span class="owner-badge" id="ownerBadge">DONO</span>
+    </div>
+    <div class="nav-right">
+        <span class="user-chip" id="sessionLabel">Não logado</span>
+        <button class="btn" id="favNavBtn" onclick="abrirFavoritos()">Favoritos (0)</button>
+        <button class="btn btn-gold" id="ownerPanelBtn" style="display:none;" onclick="abrirDonoModal()">Painel do Dono (<span id="reportCount">0</span>)</button>
+        <button class="btn btn-primary" onclick="abrirPublishModal()">+ Publicar</button>
+        <button class="btn" id="authBtn" onclick="abrirAuth('login')">Entrar</button>
+        <button class="btn btn-danger" id="logoutBtn" style="display:none;" onclick="sairConta()">Sair</button>
+    </div>
+</header>
+
+<section class="hero">
+    <h1>Marketplace de LocalScripts</h1>
+    <p>Entre com seu Gmail e senha para pegar, avaliar, comentar ou publicar <strong>LocalScripts</strong>. O acesso de dono aparece apenas para a conta proprietária.</p>
+    <div class="stats">
+        <span>Scripts: <strong id="statScripts">0</strong></span>
+        <span>Downloads únicos: <strong id="statDownloads">0</strong></span>
+        <span>Contas locais: <strong id="statUsers">0</strong></span>
+        <span>Conta: <strong id="statRole">Visitante</strong></span>
+    </div>
+</section>
+
+<div class="controls">
+    <input id="search" type="text" placeholder="Buscar por script, jogo ou criador (atalho: /)..." oninput="render()">
+    <div class="tabs">
+        <button class="tab active" onclick="setFilter('all', this)">Todos</button>
+        <button class="tab" onclick="setFilter('free', this)">Gratuitos</button>
+        <button class="tab" onclick="setFilter('paid', this)">Pagos</button>
+        <button class="tab" id="mineTab" style="display:none;" onclick="setFilter('mine', this)">Meus scripts</button>
+    </div>
+    <select id="sort" onchange="render()">
+        <option value="recent">Mais recentes</option>
+        <option value="downloads">Mais baixados</option>
+        <option value="rating">Melhor avaliados</option>
+        <option value="price">Menor preço</option>
+    </select>
+</div>
+
+<main class="grid" id="grid"></main>
+
+<!-- Auth -->
+<div class="backdrop" id="authModal">
+    <div class="modal">
+        <button class="close" onclick="fecharModal('authModal')">&times;</button>
+        <h2 style="margin-top:0;">Conta</h2>
+        <div class="auth-switch">
+            <button id="tabLogin" class="active" onclick="switchAuthMode('login')">Login</button>
+            <button id="tabRegister" onclick="switchAuthMode('register')">Criar Conta</button>
+        </div>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="field"><label>Gmail</label><input id="loginEmail" type="email" required placeholder="seuemail@gmail.com"></div>
+            <div class="field"><label>Senha</label><input id="loginPass" type="password" required minlength="6" placeholder="Digite sua senha"></div>
+            <button class="btn btn-primary" style="width:100%;" type="submit">Entrar na Conta</button>
+        </form>
+        <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
+            <div class="field"><label>Gmail</label><input id="regEmail" type="email" required placeholder="seuemail@gmail.com"></div>
+            <div class="field"><label>Criar Senha (mín. 6 caracteres)</label><input id="regPass" type="password" required minlength="6" placeholder="Crie uma senha"></div>
+            <button class="btn btn-primary" style="width:100%;" type="submit">Criar e Entrar</button>
+        </form>
+    </div>
+</div>
+
+<!-- Publish / Edit -->
+<div class="backdrop" id="publishModal">
+    <div class="modal">
+        <button class="close" onclick="fecharModal('publishModal')">&times;</button>
+        <h2 id="publishTitle" style="margin-top:0;">Publicar LocalScript</h2>
+        <form onsubmit="saveScript(event)">
+            <input type="hidden" id="editId">
+            <div class="field"><label>Nome do LocalScript</label><input id="sTitle" required placeholder="Ex: Sprint Suave"></div>
+            <div class="field"><label>Jogo</label><input id="sGame" required placeholder="Ex: Lobby / FPS"></div>
+            <div class="field"><label>Nick do Criador</label><input id="sDev" required placeholder="Ex: DevRoblox"></div>
+            <div class="field">
+                <label>Tipo</label>
+                <select id="sType" onchange="togglePrice()">
+                    <option value="free">Gratuito</option>
+                    <option value="paid">Pago</option>
+                </select>
+            </div>
+            <div class="field" id="priceWrap" style="display:none;"><label>Preço (R$)</label><input id="sPrice" type="number" step="0.01" min="1" placeholder="12.90"></div>
+            <div class="field"><label>Descrição</label><textarea id="sDesc" rows="2" required placeholder="Resumo curto do funcionamento."></textarea></div>
+            <div class="field">
+                <label>
+                    <span>Código do LocalScript (Luau)</span>
+                    <button type="button" class="icon-btn" onclick="inserirTemplate()">Inserir template</button>
+                </label>
+                <textarea id="sCode" class="luau" required oninput="atualizarChars()" placeholder="local Players = game:GetService('Players')..."></textarea>
+                <small id="charCount" style="color:var(--muted);">0 caracteres</small>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" type="submit">Salvar LocalScript</button>
+        </form>
+    </div>
+</div>
+
+<!-- View / Comments -->
+<div class="backdrop" id="viewModal">
+    <div class="modal">
+        <button class="close" onclick="fecharModal('viewModal')">&times;</button>
+        <h2 id="vTitle" style="margin-top:0;"></h2>
+        <div id="vMeta" style="color:var(--muted);font-size:0.86rem;"></div>
+        <p id="vDesc" style="color:#d5d5e8;"></p>
+        <div style="font-size:0.85rem;color:var(--muted);">Sua avaliação:</div>
+        <div class="stars" id="vStars"></div>
+        <div id="vBody"></div>
+        <hr style="border:0;border-top:1px solid var(--border);margin:18px 0;">
+        <h3 style="margin:0 0 8px;font-size:1rem;">Comentários</h3>
+        <form onsubmit="enviarComentario(event)" style="display:flex;gap:8px;">
+            <input id="commentInput" required placeholder="Escreva um comentário..." style="flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:10px;">
+            <button class="btn" type="submit">Enviar</button>
+        </form>
+        <div id="commentList"></div>
+    </div>
+</div>
+
+<!-- Favorites -->
+<div class="backdrop" id="favModal">
+    <div class="modal">
+        <button class="close" onclick="fecharModal('favModal')">&times;</button>
+        <h2 style="margin-top:0;">Favoritos</h2>
+        <div id="favList" style="color:var(--muted);"></div>
+    </div>
+</div>
+
+<!-- Owner Panel -->
+<div class="backdrop" id="ownerModal">
+    <div class="modal">
+        <button class="close" onclick="fecharModal('ownerModal')">&times;</button>
+        <h2 style="margin-top:0;">Painel do Dono</h2>
+        <p style="color:var(--muted);font-size:0.9rem;">Conta verificada: <strong>petrickpereira001199@gmail.com</strong></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px;">
+            <button class="btn" onclick="exportarJson()">Exportar backup (.json)</button>
+            <label class="btn" style="cursor:pointer;">Importar .json <input type="file" accept=".json" style="display:none;" onchange="importarJson(event)"></label>
+            <button class="btn btn-danger" onclick="resetarPlataforma()">Apagar todos os scripts</button>
+        </div>
+        <h3 style="margin:0 0 8px;font-size:1rem;">Denúncias</h3>
+        <div id="reportList" style="color:var(--muted);font-size:0.9rem;">Nenhuma denúncia.</div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const OWNER_EMAIL = 'petrickpereira001199@gmail.com';
+    const DB = {
+        users: 'rbx_hub_users_v3',
+        session: 'rbx_hub_session_v3',
+        scripts: 'rbx_hub_scripts_v3',
+        claimed: 'rbx_hub_claimed_v3',
+        favs: 'rbx_hub_favs_v3',
+        ratings: 'rbx_hub_ratings_v3',
+        comments: 'rbx_hub_comments_v3',
+        reports: 'rbx_hub_reports_v3'
+    };
+
+    let users = JSON.parse(localStorage.getItem(DB.users) || '{}');
+    let sessionEmail = localStorage.getItem(DB.session) || '';
+    let scripts = JSON.parse(localStorage.getItem(DB.scripts) || '[]');
+    let claimed = JSON.parse(localStorage.getItem(DB.claimed) || '[]');
+    let favsByUser = JSON.parse(localStorage.getItem(DB.favs) || '{}');
+    let ratings = JSON.parse(localStorage.getItem(DB.ratings) || '{}');
+    let commentsByScript = JSON.parse(localStorage.getItem(DB.comments) || '{}');
+    let reports = JSON.parse(localStorage.getItem(DB.reports) || '[]');
+    let currentFilter = 'all';
+    let activeScriptId = '';
+
+    function isOwner() { return !!sessionEmail && sessionEmail.toLowerCase() === OWNER_EMAIL; }
+
+    function saveAll() {
+        localStorage.setItem(DB.users, JSON.stringify(users));
+        if (sessionEmail) localStorage.setItem(DB.session, sessionEmail);
+        else localStorage.removeItem(DB.session);
+        localStorage.setItem(DB.scripts, JSON.stringify(scripts));
+        localStorage.setItem(DB.claimed, JSON.stringify(claimed));
+        localStorage.setItem(DB.favs, JSON.stringify(favsByUser));
+        localStorage.setItem(DB.ratings, JSON.stringify(ratings));
+        localStorage.setItem(DB.comments, JSON.stringify(commentsByScript));
+        localStorage.setItem(DB.reports, JSON.stringify(reports));
+        updateHeader();
+    }
+
+    function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(window._t);
+        window._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    async function hashPass(pass) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function updateHeader() {
+        const owner = isOwner();
+        document.getElementById('ownerBadge').style.display = owner ? 'inline-block' : 'none';
+        document.getElementById('ownerPanelBtn').style.display = owner ? 'inline-block' : 'none';
+        document.getElementById('mineTab').style.display = sessionEmail ? 'inline-block' : 'none';
+        document.getElementById('sessionLabel').textContent = sessionEmail || 'Não logado';
+        document.getElementById('authBtn').style.display = sessionEmail ? 'none' : 'inline-block';
+        document.getElementById('logoutBtn').style.display = sessionEmail ? 'inline-block' : 'none';
+        document.getElementById('statRole').textContent = owner ? 'Dono' : (sessionEmail ? 'Membro' : 'Visitante');
+        document.getElementById('statScripts').textContent = scripts.length;
+        document.getElementById('statDownloads').textContent = scripts.reduce((a, s) => a + s.downloads, 0);
+        document.getElementById('statUsers').textContent = Object.keys(users).length;
+        document.getElementById('reportCount').textContent = reports.length;
+        const myFavs = favsByUser[sessionEmail] || [];
+        document.getElementById('favNavBtn').textContent = `Favoritos (${myFavs.length})`;
+    }
+
+    function abrirAuth(mode = 'login') { switchAuthMode(mode); abrirModal('authModal'); }
+    function switchAuthMode(mode) {
+        const isLogin = mode === 'login';
+        document.getElementById('tabLogin').classList.toggle('active', isLogin);
+        document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+        document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
+        document.getElementById('registerForm').style.display = isLogin ? 'none' : 'block';
+    }
+
+    async function handleRegister(e) {
+        e.preventDefault();
+        const email = document.getElementById('regEmail').value.trim().toLowerCase();
+        const pass = document.getElementById('regPass').value;
+        if (users[email]) return toast('Esse Gmail já tem conta. Use Login.');
+        users[email] = { passHash: await hashPass(pass), createdAt: Date.now() };
+        sessionEmail = email;
+        saveAll(); render(); fecharModal('authModal'); e.target.reset();
+        toast(isOwner() ? 'Conta de DONO criada!' : 'Conta criada!');
+    }
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+        const pass = document.getElementById('loginPass').value;
+        const hash = await hashPass(pass);
+        if (!users[email]) {
+            if (email === OWNER_EMAIL) users[email] = { passHash: hash, createdAt: Date.now() };
+            else return toast('Conta não encontrada. Vá em Criar Conta.');
+        } else if (users[email].passHash !== hash) return toast('Senha incorreta.');
+        sessionEmail = email;
+        saveAll(); render(); fecharModal('authModal'); e.target.reset();
+        toast(isOwner() ? 'Bem-vindo, Dono!' : 'Login efetuado!');
+    }
+
+    function sairConta() {
+        sessionEmail = '';
+        if (currentFilter === 'mine') currentFilter = 'all';
+        saveAll(); render(); toast('Você saiu da conta.');
+    }
+
+    function validarLocalScript(code) {
+        const t = code.trim();
+        if (t.length < 25) return 'Código muito curto para um LocalScript.';
+        if (/loadstring\s*\(|HttpGet/i.test(t)) return 'loadstring/HttpGet não são permitidos.';
+        const signals = [/game\s*:\s*GetService/i, /Players\.LocalPlayer/i, /UserInputService/i, /RunService/i, /TweenService/i, /script\.Parent/i, /workspace\.CurrentCamera/i];
+        if (!/\b(local|function|end|if|then|task\.wait)\b/.test(t) || !signals.some(r => r.test(t))) {
+            return 'Envie apenas código válido de LocalScript (Luau).';
+        }
+        return null;
+    }
+
+    function inserirTemplate() {
+        document.getElementById('sCode').value =
+`local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+UserInputService.InputBegan:Connect(function(input, gp)
+\tif gp then return end
+\tif input.KeyCode == Enum.KeyCode.LeftShift then
+\t\tlocal char = player.Character
+\t\tlocal hum = char and char:FindFirstChildOfClass("Humanoid")
+\t\tif hum then hum.WalkSpeed = 24 end
+\tend
+end)`;
+        atualizarChars();
+    }
+
+    function atualizarChars() {
+        const len = document.getElementById('sCode').value.length;
+        document.getElementById('charCount').textContent = `${len} caracteres`;
+    }
+
+    function abrirPublishModal(id = '') {
+        if (!sessionEmail) { toast('Faça login para publicar.'); return abrirAuth('login'); }
+        const editIdEl = document.getElementById('editId');
+        if (id) {
+            if (!isOwner()) return toast('Apenas o dono pode editar.');
+            const s = scripts.find(x => x.id === id);
+            if (!s) return;
+            document.getElementById('publishTitle').textContent = 'Editar LocalScript (Dono)';
+            editIdEl.value = s.id;
+            document.getElementById('sTitle').value = s.title;
+            document.getElementById('sGame').value = s.game;
+            document.getElementById('sDev').value = s.dev;
+            document.getElementById('sType').value = s.type;
+            document.getElementById('sPrice').value = s.price || '';
+            document.getElementById('sDesc').value = s.desc;
+            document.getElementById('sCode').value = s.code;
+        } else {
+            document.getElementById('publishTitle').textContent = 'Publicar LocalScript';
+            editIdEl.value = '';
+            document.querySelector('#publishModal form').reset();
+        }
+        togglePrice(); atualizarChars(); abrirModal('publishModal');
+    }
+
+    function togglePrice() {
+        document.getElementById('priceWrap').style.display = document.getElementById('sType').value === 'paid' ? 'block' : 'none';
+    }
+
+    function saveScript(e) {
+        e.preventDefault();
+        if (!sessionEmail) return abrirAuth('login');
+        const code = document.getElementById('sCode').value;
+        const err = validarLocalScript(code);
+        if (err) return toast(err);
+
+        const editId = document.getElementById('editId').value;
+        const type = document.getElementById('sType').value;
+        const price = type === 'paid' ? Math.max(1, Number(document.getElementById('sPrice').value || 0)) : 0;
+
+        if (editId) {
+            if (!isOwner()) return toast('Apenas o dono pode editar.');
+            const s = scripts.find(x => x.id === editId);
+            if (!s) return;
+            Object.assign(s, {
+                title: document.getElementById('sTitle').value.trim(),
+                game: document.getElementById('sGame').value.trim(),
+                dev: document.getElementById('sDev').value.trim(),
+                type, price,
+                desc: document.getElementById('sDesc').value.trim(),
+                code: code.trim()
+            });
+            toast('Atualizado.');
+        } else {
+            scripts.unshift({
+                id: 'ls_' + Date.now(),
+                ownerEmail: sessionEmail,
+                title: document.getElementById('sTitle').value.trim(),
+                game: document.getElementById('sGame').value.trim(),
+                dev: document.getElementById('sDev').value.trim(),
+                type, price,
+                desc: document.getElementById('sDesc').value.trim(),
+                code: code.trim(),
+                downloads: 0, pinned: false, createdAt: Date.now()
+            });
+            toast('LocalScript publicado!');
+        }
+        saveAll(); render(); fecharModal('publishModal');
+    }
+
+    function toggleFav(id) {
+        if (!sessionEmail) { toast('Faça login para favoritar.'); return abrirAuth('login'); }
+        const list = favsByUser[sessionEmail] || [];
+        favsByUser[sessionEmail] = list.includes(id) ? list.filter(x => x !== id) : [...list, id];
+        saveAll(); render();
+    }
+
+    function abrirFavoritos() {
+        if (!sessionEmail) { toast('Faça login para ver favoritos.'); return abrirAuth('login'); }
+        const ids = favsByUser[sessionEmail] || [];
+        const items = scripts.filter(s => ids.includes(s.id));
+        document.getElementById('favList').innerHTML = items.length
+            ? items.map(s => `<div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+                <div><strong style="color:var(--text);">${esc(s.title)}</strong><br><small>${esc(s.game)} • ${esc(s.dev)}</small></div>
+                <button class="btn" onclick="fecharModal('favModal');abrirScript('${s.id}',false)">Abrir</button>
+            </div>`).join('')
+            : 'Nenhum favorito ainda.';
+        abrirModal('favModal');
+    }
+
+    function denunciarScript(id) {
+        if (!sessionEmail) { toast('Faça login para denunciar.'); return abrirAuth('login'); }
+        const s = scripts.find(x => x.id === id);
+        if (!s) return;
+        const motivo = prompt('Motivo da denúncia (ex.: não é LocalScript, spam, bug):');
+        if (!motivo || !motivo.trim()) return;
+        reports.unshift({ id: 'rep_' + Date.now(), scriptId: id, scriptTitle: s.title, by: sessionEmail, reason: motivo.trim(), at: Date.now() });
+        saveAll(); toast('Denúncia enviada ao dono.');
+    }
+
+    function abrirScript(id, countDownload = false) {
+        if (!sessionEmail) { toast('Faça login para pegar o LocalScript.'); return abrirAuth('login'); }
+        const s = scripts.find(x => x.id === id);
+        if (!s) return;
+        activeScriptId = id;
+
+        const key = `${sessionEmail}:${s.id}`;
+        if (countDownload && !claimed.includes(key)) {
+            claimed.push(key); s.downloads += 1; saveAll(); render();
+            toast('Download registrado (+1).');
+        }
+
+        const vals = Object.values(ratings[s.id]?.byUser || {});
+        const avgText = vals.length ? `★ ${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)}` : '★ —';
+        document.getElementById('vTitle').textContent = s.title;
+        document.getElementById('vMeta').textContent = `${s.game} • Por ${s.dev} • ${s.downloads} downloads • ${avgText}`;
+        document.getElementById('vDesc').textContent = s.desc;
+
+        const starsEl = document.getElementById('vStars');
+        starsEl.innerHTML = '';
+        const myScore = ratings[s.id]?.byUser?.[sessionEmail] || 0;
+        for (let i = 1; i <= 5; i++) {
+            const b = document.createElement('button');
+            b.className = 'star' + (i <= myScore ? ' on' : '');
+            b.textContent = '★'.repeat(i);
+            b.onclick = () => {
+                ratings[s.id] = ratings[s.id] || { byUser: {} };
+                ratings[s.id].byUser[sessionEmail] = i;
+                saveAll(); abrirScript(id, false); render(); toast(`Avaliado com ${i} estrela(s).`);
+            };
+            starsEl.appendChild(b);
+        }
+
+        const canSeeCode = s.type === 'free' || claimed.includes(key) || isOwner();
+        document.getElementById('vBody').innerHTML = canSeeCode ? `
+            <div style="display:flex;gap:8px;">
+                <button class="btn btn-primary" onclick="copiar('${s.id}')">Copiar LocalScript</button>
+                <button class="btn" onclick="baixar('${s.id}')">Baixar .luau</button>
+            </div>
+            <div class="code-box">${esc(s.code)}</div>
+        ` : `
+            <p style="font-weight:800;font-size:1.1rem;">Valor: R$ ${s.price.toFixed(2).replace('.', ',')}</p>
+            <button class="btn btn-primary" style="width:100%;" onclick="confirmarCompra('${s.id}')">Confirmar Compra e Liberar</button>
+        `;
+
+        renderComentarios();
+        abrirModal('viewModal');
+    }
+
+    function enviarComentario(e) {
+        e.preventDefault();
+        if (!sessionEmail || !activeScriptId) return;
+        const input = document.getElementById('commentInput');
+        commentsByScript[activeScriptId] = commentsByScript[activeScriptId] || [];
+        commentsByScript[activeScriptId].unshift({ by: sessionEmail, text: input.value.trim(), at: Date.now() });
+        input.value = '';
+        saveAll(); renderComentarios(); toast('Comentário adicionado.');
+    }
+
+    function renderComentarios() {
+        const list = commentsByScript[activeScriptId] || [];
+        document.getElementById('commentList').innerHTML = list.length
+            ? list.map(c => `<div class="comment-item"><strong>${esc(c.by)}</strong> <small>• ${new Date(c.at).toLocaleDateString('pt-BR')}</small><br>${esc(c.text)}</div>`).join('')
+            : '<p style="color:var(--muted);font-size:0.86rem;">Nenhum comentário ainda.</p>';
+    }
+
+    function confirmarCompra(id) {
+        const key = `${sessionEmail}:${id}`;
+        const s = scripts.find(x => x.id === id);
+        if (!s) return;
+        if (!claimed.includes(key)) { claimed.push(key); s.downloads += 1; saveAll(); render(); }
+        abrirScript(id, false); toast('Compra confirmada!');
+    }
+
+    function copiar(id) { const s = scripts.find(x => x.id === id); if (s) { navigator.clipboard?.writeText(s.code); toast('Copiado!'); } }
+    function baixar(id) {
+        const s = scripts.find(x => x.id === id);
+        if (!s) return;
+        const blob = new Blob([s.code], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = (s.title.toLowerCase().replace(/[^a-z0-9]+/g, '_') || 'localscript') + '.luau';
+        a.click(); URL.revokeObjectURL(url);
+    }
+
+    // Owner actions
+    function excluirScript(id) {
+        if (!isOwner()) return;
+        scripts = scripts.filter(s => s.id !== id);
+        claimed = claimed.filter(k => !k.endsWith(':' + id));
+        reports = reports.filter(r => r.scriptId !== id);
+        saveAll(); render(); renderReports(); toast('Script excluído.');
+    }
+    function fixarScript(id) { if (!isOwner()) return; const s = scripts.find(x => x.id === id); if (!s) return; s.pinned = !s.pinned; saveAll(); render(); }
+    function zerarDownloads(id) { if (!isOwner()) return; const s = scripts.find(x => x.id === id); if (!s) return; s.downloads = 0; claimed = claimed.filter(k => !k.endsWith(':' + id)); saveAll(); render(); toast('Downloads zerados.'); }
+
+    function abrirDonoModal() { if (!isOwner()) return; renderReports(); abrirModal('ownerModal'); }
+    function renderReports() {
+        const el = document.getElementById('reportList');
+        el.innerHTML = reports.length
+            ? reports.map(r => `<div class="comment-item">
+                <strong>${esc(r.scriptTitle)}</strong> <small>por ${esc(r.by)}</small><br>${esc(r.reason)}
+                <div style="display:flex;gap:6px;margin-top:8px;">
+                    <button class="icon-btn" onclick="dispensarDenuncia('${r.id}')">Dispensar</button>
+                    <button class="icon-btn" style="color:#fca5a5;border-color:rgba(239,68,68,0.5);" onclick="excluirScript('${r.scriptId}')">Excluir script</button>
+                </div>
+            </div>`).join('')
+            : 'Nenhuma denúncia.';
+    }
+    function dispensarDenuncia(id) { if (!isOwner()) return; reports = reports.filter(r => r.id !== id); saveAll(); renderReports(); }
+
+    function exportarJson() {
+        if (!isOwner()) return;
+        const blob = new Blob([JSON.stringify({ scripts, ratings, commentsByScript }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'rbxscript_backup.json'; a.click(); URL.revokeObjectURL(url);
+    }
+    function importarJson(e) {
+        if (!isOwner()) return;
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const data = JSON.parse(reader.result);
+                if (Array.isArray(data.scripts)) scripts = data.scripts;
+                if (data.ratings) ratings = data.ratings;
+                if (data.commentsByScript) commentsByScript = data.commentsByScript;
+                saveAll(); render(); toast('Backup importado.');
+            } catch { toast('JSON inválido.'); }
+        };
+        reader.readAsText(file);
+    }
+    function resetarPlataforma() {
+        if (!isOwner() || !confirm('Apagar todos os scripts?')) return;
+        scripts = []; claimed = []; ratings = {}; commentsByScript = {}; reports = [];
+        saveAll(); render(); fecharModal('ownerModal'); toast('Plataforma limpa.');
+    }
+
+    function setFilter(f, btn) { currentFilter = f; document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); btn.classList.add('active'); render(); }
+    function abrirModal(id) { document.getElementById(id).classList.add('open'); }
+    function fecharModal(id) { document.getElementById(id).classList.remove('open'); }
+    function esc(str) { return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+            e.preventDefault(); document.getElementById('search').focus();
+        }
+        if (e.key === 'Escape') document.querySelectorAll('.backdrop.open').forEach(m => m.classList.remove('open'));
+    });
+
+    function render() {
+        const grid = document.getElementById('grid');
+        const q = document.getElementById('search').value.trim().toLowerCase();
+        const sort = document.getElementById('sort').value;
+        const owner = isOwner();
+        const myFavs = favsByUser[sessionEmail] || [];
+        const avg = id => { const vals = Object.values(ratings[id]?.byUser || {}); return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0; };
+
+        let list = scripts.filter(s => {
+            const okType = currentFilter === 'all' || (currentFilter === 'mine' ? s.ownerEmail === sessionEmail : s.type === currentFilter);
+            const okQ = !q || [s.title, s.game, s.dev, s.desc].some(v => v.toLowerCase().includes(q));
+            return okType && okQ;
+        });
+
+        list.sort((a, b) => {
+            if (a.pinned !== b.pinned) return b.pinned - a.pinned;
+            if (sort === 'downloads') return b.downloads - a.downloads;
+            if (sort === 'rating') return avg(b.id) - avg(a.id);
+            if (sort === 'price') return a.price - b.price;
+            return b.createdAt - a.createdAt;
+        });
+
+        if (!list.length) {
+            grid.innerHTML = `<div class="empty"><h3>Nenhum LocalScript por aqui</h3><p>Faça login e clique em <strong>+ Publicar</strong> para adicionar o primeiro.</p></div>`;
+            return;
+        }
+
+        grid.innerHTML = list.map(s => {
+            const isFree = s.type === 'free';
+            const isFav = myFavs.includes(s.id);
+            const hasClaimed = sessionEmail && claimed.includes(`${sessionEmail}:${s.id}`);
+            const vals = Object.values(ratings[s.id]?.byUser || {});
+            const ratingText = vals.length ? `★ ${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)}` : '★ —';
+            const cCount = (commentsByScript[s.id] || []).length;
+
+            return `
+                <article class="card ${s.pinned ? 'pinned' : ''}">
+                    <div class="card-head">
+                        <span class="game">${s.pinned ? '📌 ' : ''}${esc(s.game)}</span>
+                        <span class="badge ${isFree ? 'free' : 'paid'}">${isFree ? 'Grátis' : 'Pago'}</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="title-row">
+                            <h3>${esc(s.title)}</h3>
+                            <button class="icon-btn ${isFav ? 'on' : ''}" onclick="toggleFav('${s.id}')" title="Favoritar">♥</button>
+                        </div>
+                        <div class="author">Por <strong>${esc(s.dev)}</strong> • ${ratingText} • 💬 ${cCount}</div>
+                        <p class="desc">${esc(s.desc)}</p>
+                        <div class="foot-meta">
+                            <span>↓ ${s.downloads}${hasClaimed ? ' (você)' : ''}</span>
+                            <span class="price">${isFree ? 'Grátis' : 'R$ ' + s.price.toFixed(2).replace('.', ',')}</span>
+                        </div>
+                    </div>
+                    ${owner ? `
+                        <div class="owner-controls">
+                            <button onclick="fixarScript('${s.id}')">${s.pinned ? 'Desafixar' : 'Fixar'}</button>
+                            <button onclick="abrirPublishModal('${s.id}')">Editar</button>
+                            <button onclick="zerarDownloads('${s.id}')">Zerar ↓</button>
+                            <button class="del" onclick="excluirScript('${s.id}')">Excluir</button>
+                        </div>
+                    ` : ''}
+                    <div class="card-actions">
+                        <button class="go-btn ${isFree ? 'free-btn' : ''}" onclick="abrirScript('${s.id}', ${isFree ? 'true' : 'false'})">
+                            ${!sessionEmail ? 'Logar para Pegar' : (isFree ? (hasClaimed ? 'Ver LocalScript' : 'Pegar Script') : (hasClaimed ? 'Abrir Comprado' : 'Comprar Agora'))}
+                        </button>
+                        <button class="sub-btn" onclick="abrirScript('${s.id}', false)">Código</button>
+                        <button class="sub-btn" onclick="denunciarScript('${s.id}')" title="Denunciar">!</button>
+                    </div>
+                </article>
+            `;
+        }).join('');
+    }
+
+    updateHeader();
+    render();
+</script>
+</body>
+</html>
